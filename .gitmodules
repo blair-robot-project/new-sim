@@ -1,0 +1,12 @@
+[submodule "dependencies/allwpilib"]
+	path = dependencies/allwpilib
+	url = https://github.com/wpilibsuite/allwpilib
+[submodule "dependencies/enet"]
+	path = dependencies/enet
+	url = https://github.com/lsalzman/enet
+[submodule "dependencies/toml11"]
+	path = dependencies/toml11
+	url = https://github.com/toruniina/toml11
+[submodule "dependencies/mujoco"]
+	path = dependencies/mujoco
+	url = https://github.com/google-deepmind/mujoco

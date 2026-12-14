@@ -1,0 +1,31 @@
+# Basic Robot Descriptor
+[robot]
+name = "Basic"
+team = 449
+
+# Camera Example
+
+[[camera]]
+name = "view"
+pos = [0.5, 0.5, 0.5]
+dir = [0, 0, 0]
+
+# Swerve Module Example
+
+[[motor]]
+name = "turn"
+path = "Hardware/Swerve/Turn"
+gearing = 5
+type = "NEO"
+
+[[motor]]
+name = "drive"
+path = "Hardware/Swerve/Drive"
+gearing = 5
+type = "NEO"
+
+[[swerve]]
+name = "swervemodule"
+turn = "turn"
+drive = "drive"
+type = "MK4"
