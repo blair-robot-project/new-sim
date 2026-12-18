@@ -3,7 +3,7 @@
 #include <stdexcept>
 
 // Load the user provided robot descriptor TOML file
-toml::value load_robot_descriptor(char* path) {
+toml::value load_configuration(char* path) {
 	toml::value robot_descriptor;
 	// Get file path if one wasn't passed as an argument
 	if (path == NULL) path = tinyfd_openFileDialog(

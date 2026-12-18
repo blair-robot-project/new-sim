@@ -1,11 +1,11 @@
 // Manage the connection to the simulation server
-#include "robotrix_connection.hpp"
+#include "connection.hpp"
 #include <robotrix.hpp>
 #include <tinyfiledialogs.h>
 #include <stdexcept>
 
 // Connect to server
-RobotrixConnection::RobotrixConnection(char* ip) {
+Connection::Connection(char* ip) {
 	try {
 		// Initialize ENet
 		if (enet_initialize() != 0)
@@ -75,7 +75,7 @@ RobotrixConnection::RobotrixConnection(char* ip) {
 }
 
 // Disconnect from server
-RobotrixConnection::~RobotrixConnection() {
+Connection::~Connection() {
 	ENetEvent event; 
 	// Gently disconnect 
 	enet_peer_disconnect(server, 0);

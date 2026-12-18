@@ -10,3 +10,6 @@
 [submodule "dependencies/mujoco"]
 	path = dependencies/mujoco
 	url = https://github.com/google-deepmind/mujoco
+[submodule "dependencies/bytepack"]
+	path = dependencies/bytepack
+	url = https://github.com/farukeryilmaz/bytepack

@@ -1,6 +1,7 @@
 #include <enet/enet.h>
 #include <robotrix.hpp>
 #include <iostream>
+#include "protocol.hpp"
 
 int main() {
 	if (enet_initialize() != 0) {

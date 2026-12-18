@@ -1,12 +1,12 @@
 // Manage the connection to the simulation server
 #include <enet/enet.h>
 
-class RobotrixConnection {
+class Connection {
 public:
 	ENetHost* client;
 	ENetPeer* server;
 	// Connection on construction
-	RobotrixConnection(char* ip);
+	Connection(char* ip);
 	// Disconnection on destruction
-	~RobotrixConnection();
+	~Connection();
 };

@@ -28,6 +28,9 @@ set(TOML11_PRECOMPILE ON)
 set(TOML11_INSTALL OFF)
 add_subdirectory(toml11)
 
-# Build ENet
+# ENet
 add_subdirectory(enet)
 target_include_directories(enet PUBLIC enet/include)
+
+# BytePack
+add_subdirectory(bytepack)
