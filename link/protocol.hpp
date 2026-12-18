@@ -19,8 +19,9 @@ public:
 	/* Packets */
 	// Serialize the provided config toml
 	std::vector<uint8_t> configuration(toml::value config);
-	// Deserialize and interpret the networktables paths, establishing connections
-	void networktables(std::vector<uint8_t>& packet);
+	// Deserialize and interpret the networktables paths, establishing connections. Returns an empty string
+	// Returns the error message instead if the config wasn't accepted
+	std::string networktables(std::vector<uint8_t>& packet);
 	// Read and serialize inputs
 	std::vector<uint8_t> input();
 	// Deserialize and write outputs

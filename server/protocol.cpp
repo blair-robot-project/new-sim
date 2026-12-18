@@ -1,14 +1,16 @@
 // Protocol implementation
 #include "protocol.hpp"
+#include <robotrix.hpp>
 #include <bytepack/bytepack.hpp>
 #include <iostream>
 #include <map>
 
-// Parse robot configuration, return true if successful
-bool Protocol::configuration(std::vector<uint8_t>& packet) {
+// Parse robot configuration, return empty string if successful
+// Otherwise return error message
+std::string Protocol::configuration(std::vector<uint8_t>& packet) {
 	// Attempt to parse configuration and establish inputs and outputs
 	try {
-		config = toml::parse(packet, "Robot Configuration File");
+		config = toml::parse(packet, "Robot Configuration File", TOML_VERSION);
 		// Find all inputs
 		std::map<std::string, std::string> inputs =
 			toml::get<std::map<std::string, std::string>>(config.at("inputs"));
@@ -35,48 +37,56 @@ bool Protocol::configuration(std::vector<uint8_t>& packet) {
 			output_paths.push_back(output.first);
 			output_values.push_back(0.0);
 		}
-		// Return true since it was successful
-		return true;
+		// Return an empty string since it was successful
+		return "";
 	}
 	catch (toml::syntax_error& e) {
-		std::cerr << "Failed to parse robot configuration as TOML!\n"
-		<< e.what() << std::endl;
+		return "Failed to parse TOML, double check the syntax";
 	}
 	catch (toml::type_error& e) {
-		std::cerr << "Invalid robot configuration structure!\n"
-		<< e.what() << std::endl;
+		return "Unexpected type, make sure [inputs] and [outputs] are tables";
 	}
 	catch (std::out_of_range& e) {
-		std::cerr << "Robot configuraion missing required table!\n"
-		<< e.what() << std::endl;
+		return "Missing either [inputs] or [outputs], or both";
 	}
-	// Return false since there was a failure
-	return false;
 }
 
-// Create packet of all the networktables paths of the inputs and outputs
-std::vector<uint8_t> Protocol::networktables() {
+// Create packet of all the networktables paths of the inputs and outputs, or send an error message if provided
+std::vector<uint8_t> Protocol::networktables(std::string& error_message) {
 	// Determine and allocate the required packet size
-	size_t packet_size = 0;
-	// Input vector
-	packet_size += sizeof(uint32_t);
-	for (std::string input_path : input_paths)
-		packet_size += sizeof(uint32_t) + input_path.length();
-	// Output vector
-	packet_size += sizeof(uint32_t);
-	for (std::string output_path : output_paths)
-		packet_size += sizeof(uint32_t) + output_path.length();
-	std::vector<uint8_t> packet(packet_size);
-	// Encode input and output path vectors
-	bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
-	encoder.write(static_cast<uint32_t>(input_paths.size()));
-	for (std::string input_path : input_paths)
-		encoder.write(input_path);
-	encoder.write(static_cast<uint32_t>(output_paths.size()));
-	for (std::string output_path : output_paths)
-		encoder.write(output_path);
-	// Return final packet
-	return packet;
+	// Serialize error message
+	if (error_message.length() > 0) {
+		std::vector<uint8_t> packet(sizeof(bool) + sizeof(uint32_t) + error_message.length());
+		bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
+		encoder.write(true);	// Error message
+		encoder.write(error_message);
+		// Return final packet
+		return packet;
+	}
+	// Serialize networktables paths
+	else {
+		size_t packet_size = sizeof(bool);
+		// Input vector
+		packet_size += sizeof(uint32_t);
+		for (std::string input_path : input_paths)
+			packet_size += sizeof(uint32_t) + input_path.length();
+		// Output vector
+		packet_size += sizeof(uint32_t);
+		for (std::string output_path : output_paths)
+			packet_size += sizeof(uint32_t) + output_path.length();
+		std::vector<uint8_t> packet(packet_size);
+		// Encode input and output path vectors
+		bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
+		encoder.write(false);	// Not an error message
+		encoder.write(static_cast<uint32_t>(input_paths.size()));
+		for (std::string input_path : input_paths)
+			encoder.write(input_path);
+		encoder.write(static_cast<uint32_t>(output_paths.size()));
+		for (std::string output_path : output_paths)
+			encoder.write(output_path);
+		// Return final packet
+		return packet;
+	}
 }
 
 // Read double inputs

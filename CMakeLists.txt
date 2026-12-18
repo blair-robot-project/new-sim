@@ -3,8 +3,8 @@ cmake_minimum_required(VERSION 3.21)
 project(Robotrix LANGUAGES CXX C)
 set(CMAKE_BUILD_TYPE Release)
 
-# With C++20
-set(CMAKE_CXX_STANDARD 20)
+# With C++23
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Build Dependencies

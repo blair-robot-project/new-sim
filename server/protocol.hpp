@@ -18,10 +18,12 @@ public:
 	std::vector<std::string> output_paths;
 	std::vector<double> output_values;
 	/* Packets */
-	// Deserialize the config file transmitted into a toml structure, returns true if valid
-	bool configuration(std::vector<uint8_t>& packet);
-	// Serialize the Networktables paths of the inputs and outputs
-	std::vector<uint8_t> networktables();
+	// Deserialize the config file transmitted into a toml structure, returns an empty string if valid
+	// Otherwise returns the error message
+	std::string configuration(std::vector<uint8_t>& packet);
+	// Serialize the Networktables paths of the inputs and outputs if error message is an empty string
+	// Otherwise serializes the error message
+	std::vector<uint8_t> networktables(std::string& error_message);
 	// Deserialize big endian doubles
 	void input(std::vector<uint8_t>& packet);
 	// Serialize all output values as big endian

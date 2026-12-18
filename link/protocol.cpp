@@ -15,10 +15,18 @@ std::vector<uint8_t> Protocol::configuration(toml::value config) {
 	return packet;
 }
 
-// Deserialize and interpret networktables paths
-void Protocol::networktables(std::vector<uint8_t>& packet) {
+// Deserialize and interpret networktables paths if config was valid
+// Returns the error message from the server, empty string on success
+std::string Protocol::networktables(std::vector<uint8_t>& packet) {
 	// Deserialization
 	bytepack::binary_stream decoder{bytepack::buffer_view(packet.data(), packet.size())};
+	bool config_accepted;
+	decoder.read(config_accepted);
+	if (!config_accepted) {
+		std::string error_message;
+		decoder.read(error_message);
+		return error_message;
+	}
 	uint32_t input_count;
 	decoder.read(input_count);
 	for (int i = 0; i < input_count; i++) {
@@ -49,6 +57,8 @@ void Protocol::networktables(std::vector<uint8_t>& packet) {
 		output_values.push_back(0.0);
 		output_nt.push_back(nt.GetDoubleTopic(output_path).Publish());
 	}
+	// Success
+	return "";
 }
 
 // Read and serialize inputs
