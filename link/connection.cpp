@@ -10,12 +10,9 @@ Connection::Connection(char* ip) {
 		// Initialize ENet
 		if (enet_initialize() != 0)
 			throw std::runtime_error("Failed to initialize ENet!");
-		// Create ENet client
-		client = enet_host_create(nullptr,
-			1,
-			2,
-			0,
-			0);
+		// Create ENet client with two channels
+		// Channel 1 is the reliable channel, channel 0 is the fast channel
+		client = enet_host_create(nullptr, 1, 2, 0, 0);
 		if (client == nullptr)
 			throw std::runtime_error("Failed to create ENet client!");
 		// Ask for the ip / hostname if one wasn't provided
@@ -95,4 +92,29 @@ destroy:
 	enet_host_destroy(client);
 	// Uninitialize ENet
 	enet_deinitialize();
+}
+
+// Send packet
+void Connection::send(std::vector<uint8_t> packet, bool reliable) {
+	ENetPacket* enet_packet = enet_packet_create(packet.data(), packet.size(), reliable ? ENET_PACKET_FLAG_RELIABLE : 0);
+	enet_peer_send(server, reliable ? 1 : 0, enet_packet);
+}
+
+// Receive packet and update connection, returns true if a packet was actually received
+bool Connection::receive(std::vector<uint8_t>& packet_buffer) {
+	ENetEvent event;
+	// Wait up to 10 ms for a packet
+	if (enet_host_service(client, &event, 10)) {
+		switch (event.type) {
+			// Copy packet data into buffer
+			case ENET_EVENT_TYPE_RECEIVE:
+				packet_buffer.assign(event.packet->data, event.packet->data+event.packet->dataLength);
+				enet_packet_destroy(event.packet);
+				return true;	// A packet was indeed received
+			case ENET_EVENT_TYPE_DISCONNECT:
+				throw std::runtime_error("Disconnected from simulation server!");
+		}
+	}
+	// No new packets
+	return false;
 }

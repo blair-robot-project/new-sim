@@ -2,7 +2,6 @@
 #include <vector>
 #include <string>
 #include <cstdint>
-#include <toml.hpp>
 #include <wpi/nt/DoubleTopic.hpp>
 
 class Protocol {
@@ -17,8 +16,8 @@ private:
 	std::vector<wpi::nt::DoublePublisher> output_nt;
 public:
 	/* Packets */
-	// Serialize the provided config toml
-	std::vector<uint8_t> configuration(toml::value config);
+	// Serialize the provided config file
+	std::vector<uint8_t> configuration(char* path);
 	// Deserialize and interpret the networktables paths, establishing connections. Returns an empty string
 	// Returns the error message instead if the config wasn't accepted
 	std::string networktables(std::vector<uint8_t>& packet);

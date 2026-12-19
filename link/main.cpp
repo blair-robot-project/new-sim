@@ -2,56 +2,80 @@
 #include <thread>
 #include <stdexcept>
 #include <tinyfiledialogs.h>
-#include "protocol.hpp"
-#include "connection.hpp"
+#include <thread>
+#include <iostream>
 
-// Load the user provided robot descriptor TOML file
-toml::value load_configuration(char* path) {
-	toml::value robot_descriptor;
-	// Get file path if one wasn't passed as an argument
-	if (path == NULL) path = tinyfd_openFileDialog(
-		"Select Robot Descriptor File", NULL,
-		0, NULL, "TOML Files", 0);
-	// Error if there's still no file path
-	if (path == NULL)
-		throw std::runtime_error("No robot descriptor file provided!");
-	// Parse TOML
-	try {
-		// Attempt to parse user provided toml file
-		robot_descriptor = toml::parse(path);
-		// Robot descriptor loaded!
-		return robot_descriptor;
-	}
-	// Syntax error
-	catch (toml::syntax_error& e) {
-		tinyfd_messageBox(
-			"Syntax Error", "Make sure the file has valid TOML syntax",
-			"ok", "error", 0);
-		throw e;
-	}
-	// Other exceptions
-	catch (std::exception& e) {
-		tinyfd_messageBox(
-			"Failed to Open File", "Is it even real?",
-			"ok", "error", 0);
-		throw e;
-	}
-}
+#include "connection.hpp"
+#include "protocol.hpp"
 
 int main(int argc, char* argv[]) {
-	// Connect to the simulation server
-	Connection robotrix(
-		argc > 1 ? argv[1] : nullptr
-	);
-	
-	// Load configuration
-	toml::value robot_descriptor = load_configuration(
-		argc > 2 ? argv[2] : nullptr
-	);
-	
-	while (true) {
-		using namespace std::chrono_literals;
-		std::this_thread::sleep_for(1s);
+	try {
+
+		// Connect to the simulation server
+		Connection connection(
+			argc > 1 ? argv[1] : nullptr
+		);
+
+		// Start protocol
+		Protocol protocol;
+
+		// Load configuration
+		connection.send(
+			protocol.configuration(
+				argc > 2 ? argv[2] : nullptr
+			)
+		);
+
+		// Reusable packet buffer
+		std::vector<uint8_t> packet;
+
+		// Wait for the server to accept the configuration
+		bool configured = false;
+		while (!configured) {
+			if (connection.receive(packet)) {
+				std::string error_message = protocol.networktables(packet);
+				if (error_message.length() == 0) {
+					configured = true;
+					connection.send(protocol.input(), false);
+				}
+				else {	// Display error and ask for another configuration file
+					tinyfd_messageBox(
+						"Configuration Error",
+						error_message.c_str(),
+						"ok", "error", 0);
+					connection.send(protocol.configuration(nullptr));
+				}
+			}
+		}
+		
+		// Keep updating the data until the user presses ok in the dialog
+		bool running = true;
+		std::thread shutdown_prompt([&running](){
+			while (running) {
+				int response = tinyfd_messageBox(
+					"Connected to the Robotrix",
+					"Press OK to disconnect",
+					"ok", "info", 0);
+				if (response == 1)
+					running = false;
+			}
+		});
+		while (running) {
+			// Wait up to 10 ms for a packet
+			if (connection.receive(packet))
+				protocol.output(packet);
+			// Send a packet every 10 ms
+			connection.send(protocol.input(), false);
+		}
+		shutdown_prompt.join();
+
+	// Print the error and exit
+	} catch(std::exception& e) {
+		std::cerr << e.what() << std::endl;
+		return EXIT_FAILURE;
 	}
+
+	// Shutdown gracefully
+	return EXIT_SUCCESS;
 }
 

@@ -4,9 +4,42 @@
 #include <bytepack/bytepack.hpp>
 #include <wpi/nt/NetworkTableInstance.hpp>
 #include <wpi/nt/NetworkTable.hpp>
+#include <toml.hpp>
+#include <tinyfiledialogs.h>
 
 // Serialize config file
-std::vector<uint8_t> Protocol::configuration(toml::value config) {
+std::vector<uint8_t> Protocol::configuration(char* path) {
+	// Load config file
+	toml::value config;
+	bool loaded = false;
+	while (!loaded) {
+		// Get file path if one wasn't passed as an argument
+		if (path == NULL) path = tinyfd_openFileDialog(
+			"Select Robot Descriptor File", NULL,
+			0, NULL, "TOML Files", 0);
+		// Error if there's still no file path
+		if (path == NULL)
+			throw std::runtime_error("No robot descriptor file provided!");
+		// Parse TOML
+		try {
+			// Attempt to parse user provided toml file
+			config = toml::parse(path);
+			// Robot descriptor loaded!
+			loaded = true; 
+		}
+		// Syntax error
+		catch (toml::syntax_error& e) {
+			tinyfd_messageBox(
+				"Syntax Error", "Make sure the file has valid TOML syntax",
+				"ok", "error", 0);
+		}
+		// Other exceptions
+		catch (std::exception& e) {
+			tinyfd_messageBox(
+				"Failed to Open File", "Is it even real?",
+				"ok", "error", 0);
+		}
+	}
 	// Serialize compactly
 	config.as_table_fmt().fmt = toml::table_format::oneline;
 	std::string compact_config = toml::format(config, TOML_VERSION);
