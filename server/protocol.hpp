@@ -28,4 +28,6 @@ public:
 	void input(std::vector<uint8_t>& packet);
 	// Serialize all output values as big endian
 	std::vector<uint8_t> output();
+	// Reset all inputs to zero when the robot disconnects
+	void reset();
 };

@@ -106,3 +106,9 @@ std::vector<uint8_t> Protocol::output() {
 	// Return final packet
 	return packet;
 }
+
+// Reset all inputs to zero
+void Protocol::reset() {
+	for (double& input_value : input_values)
+		input_value = 0.0;
+}

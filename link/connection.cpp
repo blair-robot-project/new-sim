@@ -37,20 +37,15 @@ Connection::Connection(char* ip) {
 			}
 			address.port = ROBOTRIX_PORT;
 			// Attempt to connect to server
-			server = enet_host_connect(client, &address, 2, 0);
+			server = enet_host_connect(client, &address, ROBOTRIX_CHANNELS, 0);
 			if (server == nullptr) throw std::runtime_error(
 				"No ENet peers available!");
 			// Wait for server to respond for up to 5 seconds
 			ENetEvent event;
 			if (enet_host_service(client, &event, 5000) > 0 &&
-				event.type == ENET_EVENT_TYPE_CONNECT) {
-				// Successfully connected
-				tinyfd_notifyPopup(
-					"Robotrix",
-					"Sucessfully connected to server",
-					"info");
+				event.type == ENET_EVENT_TYPE_CONNECT)
+				// Connected!
 				break;
-			}
 			else {
 				// Failed to connect
 				enet_peer_reset(server);
@@ -101,10 +96,10 @@ void Connection::send(std::vector<uint8_t> packet, bool reliable) {
 }
 
 // Receive packet and update connection, returns true if a packet was actually received
-bool Connection::receive(std::vector<uint8_t>& packet_buffer) {
+bool Connection::receive(std::vector<uint8_t>& packet_buffer, uint32_t timeout) {
 	ENetEvent event;
-	// Wait up to 10 ms for a packet
-	if (enet_host_service(client, &event, 10)) {
+	// Wait up to timeout ms for a packet
+	if (enet_host_service(client, &event, timeout)) {
 		switch (event.type) {
 			// Copy packet data into buffer
 			case ENET_EVENT_TYPE_RECEIVE:

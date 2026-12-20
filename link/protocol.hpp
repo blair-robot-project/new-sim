@@ -15,6 +15,8 @@ private:
 	std::vector<double> output_values;
 	std::vector<wpi::nt::DoublePublisher> output_nt;
 public:
+	// Constructor, starts networktables client with a name
+	Protocol(std::string name);
 	/* Packets */
 	// Serialize the provided config file
 	std::vector<uint8_t> configuration(char* path);

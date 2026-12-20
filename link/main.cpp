@@ -15,9 +15,11 @@ int main(int argc, char* argv[]) {
 		Connection connection(
 			argc > 1 ? argv[1] : nullptr
 		);
+		std::cout << "Connected to simulation server" << std::endl;
 
-		// Start protocol
-		Protocol protocol;
+		// Start protocol networktables client
+		Protocol protocol("Robotrix Link");
+		std::cout << "Started networktables client" << std::endl;
 
 		// Load configuration
 		connection.send(
@@ -25,6 +27,7 @@ int main(int argc, char* argv[]) {
 				argc > 2 ? argv[2] : nullptr
 			)
 		);
+		std::cout << "Initial attempt at configuration" << std::endl;
 
 		// Reusable packet buffer
 		std::vector<uint8_t> packet;
@@ -32,19 +35,32 @@ int main(int argc, char* argv[]) {
 		// Wait for the server to accept the configuration
 		bool configured = false;
 		while (!configured) {
-			if (connection.receive(packet)) {
+			// Wait up to 3 seconds for a response
+			if (connection.receive(packet, 3000)) {
+				std::cout << "Received configuration response" << std::endl;
 				std::string error_message = protocol.networktables(packet);
 				if (error_message.length() == 0) {
+					std::cout << "Successfully configured" << std::endl;
 					configured = true;
 					connection.send(protocol.input(), false);
 				}
 				else {	// Display error and ask for another configuration file
+					std::cerr << "Configuration error" << std::endl;
 					tinyfd_messageBox(
 						"Configuration Error",
 						error_message.c_str(),
 						"ok", "error", 0);
+					std::cout << "New attempt at configuration" << std::endl;
 					connection.send(protocol.configuration(nullptr));
 				}
+			}
+			// The server isn't following the protocol
+			else {
+				tinyfd_messageBox(
+					"Protocol Error",
+					"Is this the right server?",
+					"ok", "error", 0);
+				throw std::runtime_error("Protocol error");
 			}
 		}
 		
@@ -64,6 +80,9 @@ int main(int argc, char* argv[]) {
 			// Wait up to 10 ms for a packet
 			if (connection.receive(packet))
 				protocol.output(packet);
+			// Server is slacking off
+			else
+				std::cout << "Didn't receive packet within 10 ms" << std::endl;
 			// Send a packet every 10 ms
 			connection.send(protocol.input(), false);
 		}

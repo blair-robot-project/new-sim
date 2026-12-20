@@ -6,6 +6,16 @@
 #include <wpi/nt/NetworkTable.hpp>
 #include <toml.hpp>
 #include <tinyfiledialogs.h>
+#include <iostream>
+
+// Initialize NetworkTables
+Protocol::Protocol(std::string name) {
+	wpi::nt::NetworkTableInstance nt = wpi::nt::NetworkTableInstance::GetDefault();
+	nt.StartClient(name);
+	// Connect to the robot connected to driver station
+	// Select "Use Driverstation" when simulating
+	nt.StartDSClient();
+}
 
 // Serialize config file
 std::vector<uint8_t> Protocol::configuration(char* path) {
@@ -16,14 +26,18 @@ std::vector<uint8_t> Protocol::configuration(char* path) {
 		// Get file path if one wasn't passed as an argument
 		if (path == NULL) path = tinyfd_openFileDialog(
 			"Select Robot Descriptor File", NULL,
-			0, NULL, "TOML Files", 0);
+			0, NULL, "TOML Files", 1);
 		// Error if there's still no file path
 		if (path == NULL)
 			throw std::runtime_error("No robot descriptor file provided!");
 		// Parse TOML
 		try {
+			// TOML parsing config to discard comments
+			struct discard_toml_comments : toml::type_config {
+				using comment_type = toml::discard_comments;
+			};
 			// Attempt to parse user provided toml file
-			config = toml::parse(path);
+			config = toml::parse<discard_toml_comments>(path);
 			// Robot descriptor loaded!
 			loaded = true; 
 		}
@@ -39,9 +53,10 @@ std::vector<uint8_t> Protocol::configuration(char* path) {
 				"Failed to Open File", "Is it even real?",
 				"ok", "error", 0);
 		}
+		// Reset file path
+		path = nullptr;
 	}
-	// Serialize compactly
-	config.as_table_fmt().fmt = toml::table_format::oneline;
+	// Serialize compactly with no comments
 	std::string compact_config = toml::format(config, TOML_VERSION);
 	std::vector<uint8_t> packet(compact_config.begin(), compact_config.end());
 	// Return final packet
@@ -53,15 +68,18 @@ std::vector<uint8_t> Protocol::configuration(char* path) {
 std::string Protocol::networktables(std::vector<uint8_t>& packet) {
 	// Deserialization
 	bytepack::binary_stream decoder{bytepack::buffer_view(packet.data(), packet.size())};
-	bool config_accepted;
-	decoder.read(config_accepted);
-	if (!config_accepted) {
+	bool config_error;
+	decoder.read(config_error);
+	// Config error
+	if (config_error) {
 		std::string error_message;
 		decoder.read(error_message);
 		return error_message;
 	}
+	// Decode inputs and outputs
 	uint32_t input_count;
 	decoder.read(input_count);
+	std::cout << "Inputs: " << input_count << std::endl;
 	for (int i = 0; i < input_count; i++) {
 		std::string input_path;
 		decoder.read(input_path);
@@ -69,6 +87,7 @@ std::string Protocol::networktables(std::vector<uint8_t>& packet) {
 	}
 	uint32_t output_count;
 	decoder.read(output_count);
+	std::cout << "Outputs: " << output_count << std::endl;
 	for (int i = 0; i < output_count; i++) {
 		std::string output_path;
 		decoder.read(output_path);

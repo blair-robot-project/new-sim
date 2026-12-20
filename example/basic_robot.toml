@@ -3,29 +3,17 @@
 name = "Basic"
 team = 449
 
-# Camera Example
+# All inputs from networktables to the simulation are defined here
+[inputs]
+"motor1.voltage" = "Hardware/Motor1/Voltage"
 
-[[camera]]
-name = "view"
-pos = [0.5, 0.5, 0.5]
-dir = [0, 0, 0]
+# All outputs from sensors in the simulation to networktables are defined here
+[outputs]
+"motor1.encoder" = "Hardware/Motor1/Encoder"
 
-# Swerve Module Example
-
+# Motor
 [[motor]]
-name = "turn"
-path = "Hardware/Swerve/Turn"
+name = "motor1"
+voltage = "motor1.voltage"
+encoder = "motor1.encoder"
 gearing = 5
-type = "NEO"
-
-[[motor]]
-name = "drive"
-path = "Hardware/Swerve/Drive"
-gearing = 5
-type = "NEO"
-
-[[swerve]]
-name = "swervemodule"
-turn = "turn"
-drive = "drive"
-type = "MK4"

@@ -15,5 +15,5 @@ public:
 	void send(std::vector<uint8_t> packet, bool reliable = true);
 	// Receive packet, returns true if a new packet was received
 	// Also serves as the function to keep the connection updated
-	bool receive(std::vector<uint8_t>& packet_buffer);
+	bool receive(std::vector<uint8_t>& packet_buffer, uint32_t timeout = 10);
 };
