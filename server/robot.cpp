@@ -2,6 +2,12 @@
 
 #include "robot.hpp"
 
+#include <iostream>
+
+inline void log(std::string message, std::string details = "") {
+	std::cout << "[Robot] " << message << details << std::endl;
+}
+
 // Choose a prefix for the keys for this object
 Robot::Robot() {
 }

@@ -1,0 +1,6 @@
+<mujoco model="static_world">
+	<worldbody>
+		<geom name="floor" type="plane" size="5 5 0.1" rgba="0.8 0.8 0.8 1"/>
+	</worldbody>
+</mujoco>
+

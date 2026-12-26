@@ -5,6 +5,10 @@
 #include <iostream>
 #include <map>
 
+inline void log(std::string message, std::string details = "") {
+	std::cout << "[Protocol] " << message << details << std::endl;
+}
+
 // Parse robot configuration, return empty string if successful
 // Otherwise return error message
 std::string Protocol::configuration(std::vector<uint8_t>& packet) {

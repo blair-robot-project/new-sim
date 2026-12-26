@@ -17,4 +17,6 @@ public:
 	// The server sends packets when it receives them
 	// The link should always be sending packets
 	std::vector<uint8_t> network(std::vector<uint8_t>& packet);
+	// Reset robot inputs once the connection drops
+	inline void reset() { protocol.reset(); }
 };
