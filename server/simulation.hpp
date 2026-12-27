@@ -11,6 +11,7 @@ private:
 	std::thread thread;
 public:
 	// MuJoCo info
+	mjVFS vfs;
 	mjSpec* spec;
 	mjModel* model;
 	mjData* data;
@@ -21,4 +22,6 @@ public:
 	// Simulation control
 	void pause();
 	void resume();
+	// Recompile model
+	void recompile();
 };

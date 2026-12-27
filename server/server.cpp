@@ -39,7 +39,7 @@ Server::Server() {
 
 
 	// Start server thread
-	thread = std::thread([this](){
+	thread = std::thread([&](){
 		log("Started server thread");
 
 		// Receive events

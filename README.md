@@ -17,8 +17,7 @@ Runs the 3D robot simulation based on inputs passed from the link and forwards o
 mkdir build
 cd build
 cmake ..
-cmake --build .
+cmake --build . --parallel
 ```
 ## Note about really old CPUs
-If your computer doesn't support the AVX instruction set,
-make sure to disable it for the simulation: `cmake .. -DMUJOCO_ENABLE_AVX=OFF -DMUJOCO_ENABLE_AVX_INTRINSICS=OFF`
+Run the initial CMake command with the flag `-DAVX=OFF` if your computer doesn't support the AVX instruction set

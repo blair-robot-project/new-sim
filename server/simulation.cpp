@@ -4,22 +4,28 @@
 #include <iostream>
 #include <stdexcept>
 
-void log(std::string message, std::string details = "") {
+inline void log(std::string message, std::string details = "") {
 	std::cout << "[Simulation] " << message << details << std::endl;
 }
 
 // Start up the simulation
 Simulation::Simulation() {
 	// Setup MuJoCo
-	log("Loading field.xml");
+	log("Setting up VFS");
+	mj_defaultVFS(&vfs);
+	if (mj_addFileVFS(&vfs, "", "field.xml") != 0)
+		throw std::runtime_error("Failed to add field.xml to VFS!");
+	log("Parsing field");
 	char error_string[256];
-	model = mj_loadXML("field.xml", nullptr, error_string, 256);
-	if (model == nullptr)
+	spec = mj_parseXML("field.xml", &vfs, error_string, 256);
+	if (spec == nullptr)
 		throw std::runtime_error(error_string);
-	log("Making data");
+	log("Compiling field");
+	model = mj_compile(spec, &vfs);
+	log("Getting field data");
 	data = mj_makeData(model);
 	// Start thread
-	thread = std::thread([this](){
+	thread = std::thread([&](){
 		log("Started simulation thread");
 		// Thread loop
 		while (running) {
@@ -27,17 +33,24 @@ Simulation::Simulation() {
 			if (!paused) {
 				// Update simulation
 				mj_step(model, data);
-				// log("Current time: ", std::to_string(data->time));
 			}
 		}
 		paused = pause_command;
+		log("Stopped simulation thread");
 	});
 }
 
 // Shut down the thread
 Simulation::~Simulation() {
+	// Shutdown
+	log("Shutting down thread");
 	running = false;
 	thread.join();
+	// Free everything
+	mj_deleteVFS(&vfs);
+	mj_deleteSpec(spec);
+	mj_deleteModel(model);
+	mj_deleteData(data);
 }
 
 /* Thread control */
@@ -58,4 +71,22 @@ void Simulation::resume() {
 	// Wait for the response
 	while (paused != false) {}
 	log("Resumed simulation");
+}
+
+// Recompile
+void Simulation::recompile() {
+	// Make sure the simulation is paused
+	bool was_paused = paused;
+	if (!paused)
+		pause();
+	// Recompile
+	log("Recompiling model");
+	if (mj_recompile(spec, &vfs, model, data))
+		log("Failed to recompile model!");
+	else {
+		log("Sucessfully recompiled");
+		// Unpause if it wasn't paused before and it suceeded
+		if (!was_paused)
+			resume();
+	}
 }

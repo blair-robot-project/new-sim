@@ -7,6 +7,9 @@ set(CMAKE_BUILD_TYPE Release)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Options
+option(AVX "Use AVX to accelerate the simulation" ON)
+
 # Build Dependencies
 add_subdirectory(dependencies)
 
