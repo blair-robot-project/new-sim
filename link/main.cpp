@@ -40,7 +40,14 @@ int main(int argc, char* argv[]) {
 				std::cout << "Received configuration response" << std::endl;
 				std::string error_message = protocol.networktables(packet);
 				if (error_message.length() == 0) {
-					std::cout << "Successfully configured" << std::endl;
+					std::cout << "Successfully configured:";
+					std::cout << "\n- NetworkTables Inputs: " << protocol.input_paths.size();
+					for (std::string path : protocol.input_paths)
+						std::cout << "\n  - " << path;
+					std::cout << "\n- NetworkTables Outputs: " << protocol.output_paths.size();
+					for (std::string path : protocol.output_paths)
+						std::cout << "\n  - " << path;
+					std::cout << std::endl;
 					configured = true;
 					connection.send(protocol.input(), false);
 				}

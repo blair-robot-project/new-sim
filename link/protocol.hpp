@@ -6,15 +6,16 @@
 
 class Protocol {
 private:
-	// Inputs
-	std::vector<std::string> input_paths;
+	// Networktables Inputs
 	std::vector<double> input_values;
 	std::vector<wpi::nt::DoubleSubscriber> input_nt;
-	// Outputs
-	std::vector<std::string> output_paths;
+	// Networktables Outputs
 	std::vector<double> output_values;
 	std::vector<wpi::nt::DoublePublisher> output_nt;
 public:
+	// Networktables paths
+	std::vector<std::string> input_paths;
+	std::vector<std::string> output_paths;
 	// Constructor, starts networktables client with a name
 	Protocol(std::string name);
 	/* Packets */

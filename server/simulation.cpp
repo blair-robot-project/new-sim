@@ -24,19 +24,26 @@ Simulation::Simulation() {
 	model = mj_compile(spec, &vfs);
 	log("Getting field data");
 	data = mj_makeData(model);
+	
 	// Start thread
-	thread = std::thread([&](){
+	running = true;
+	pause_command = false;
+	thread = std::thread([this](){
 		log("Started simulation thread");
 		// Thread loop
 		while (running) {
-			paused = pause_command;
-			if (!paused) {
+			// Check pause flag and step
+			if (!pause_command) {
+				paused = false;
 				// Update simulation
 				mj_step(model, data);
 			}
+			else
+				paused = true;
+			// Yield for a bit
+			std::this_thread::yield();
 		}
-		paused = pause_command;
-		log("Stopped simulation thread");
+		log("Thread finished");
 	});
 }
 

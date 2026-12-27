@@ -1,13 +1,14 @@
 // MuJoCo simulation
 #include <mujoco/mujoco.h>
 #include <thread>
+#include <atomic>
 
 class Simulation {
 private:
 	// Thread control;
-	bool running = true;
-	bool pause_command = false;
-	bool paused = false;
+	std::atomic<bool> running = true;
+	std::atomic<bool> pause_command = false;
+	std::atomic<bool> paused = false;
 	std::thread thread;
 public:
 	// MuJoCo info

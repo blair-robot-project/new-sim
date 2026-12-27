@@ -3,13 +3,14 @@
 #include <vector>
 #include <enet/enet.h>
 #include <thread>
+#include <atomic>
 
 class Server {
 private:
 	// ENet info
 	ENetHost* server = nullptr;
 	// Thread control
-	bool running;
+	std::atomic<bool> running = true;
 	std::thread thread;
 public:
 	// Pointers to all robots which ever connected
