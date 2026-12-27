@@ -5,18 +5,27 @@
 #include <mujoco/mujoco.h>
 
 class Robot {
-public:
+private:
+	// Protocol state
 	bool configured = false;
 	Protocol protocol;
+public:
+	// ID Prefix
 	std::string prefix;
+	// MuJoCo information
 	mjsBody* body = nullptr;
 	std::vector<int> actuator_id;
+	std::vector<int> sensor_id;
 	// Chooses a prefix in the constructor
 	Robot();
+	// Destructor
+	~Robot();
 	// Receive a packet and send a packet
 	// The server sends packets when it receives them
 	// The link should always be sending packets
 	std::vector<uint8_t> network(std::vector<uint8_t>& packet);
 	// Reset robot inputs once the connection drops
-	inline void reset() { protocol.reset(); }
+	void reset();
+	// Build MuJoCo physics model, returns error string
+	std::string build();
 };

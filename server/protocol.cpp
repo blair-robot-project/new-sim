@@ -68,7 +68,7 @@ std::vector<uint8_t> Protocol::networktables(std::string& error_message) {
 	// Determine and allocate the required packet size
 	// Serialize error message
 	if (error_message.length() > 0) {
-		log("Configuration error");
+		log("Configuration error: ", error_message);
 		std::vector<uint8_t> packet(sizeof(bool) + sizeof(uint32_t) + error_message.length());
 		bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
 		encoder.write(true);	// Error message
