@@ -51,16 +51,16 @@ Server::Server() {
 				// New connection
 				case ENET_EVENT_TYPE_CONNECT:
 					// Construct a new robot
+					log("New robot connected");
 					event.peer->data = new Robot();
 					robots.push_back(static_cast<Robot*>(event.peer->data));
-					log("New robot connected");
 					break;
 				// Disconnection
 				case ENET_EVENT_TYPE_DISCONNECT:
 					// Reset inputs to zero on the robot
+					log("Robot disconnected");
 					static_cast<Robot*>(event.peer->data)->reset();
 					event.peer->data = nullptr;
-					log("Robot disconnected");
 					break;
 				// Receive packets
 				case ENET_EVENT_TYPE_RECEIVE:

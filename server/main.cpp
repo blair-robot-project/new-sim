@@ -16,7 +16,6 @@ int main() {
 		// Start command loop
 		while (true) {
 			std::string command;
-			std::cout << "> ";
 			std::cin >> command;
 			// Process command
 			if (command == "quit")

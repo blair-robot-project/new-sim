@@ -14,6 +14,7 @@ inline void log(std::string message, std::string details = "") {
 std::string Protocol::configuration(std::vector<uint8_t>& packet) {
 	// Attempt to parse configuration and establish inputs and outputs
 	try {
+		log("Parsing config");
 		config = toml::parse(packet, "Robot Configuration File", TOML_VERSION);
 		// Find all inputs
 		std::map<std::string, std::string> inputs =
@@ -25,9 +26,11 @@ std::string Protocol::configuration(std::vector<uint8_t>& packet) {
 		// Add inputs
 		for (std::pair<std::string, std::string> input : inputs) {
 			input_map[input.first] = input_paths.size();
-			input_paths.push_back(input.first);
+			input_paths.push_back(input.second);
 			input_values.push_back(0.0);
+			log("Input: ", input.second);
 		}
+		log("Added inputs: ", std::to_string(inputs.size()));
 		// Find all outputs
 		std::map<std::string, std::string> outputs =
 			toml::get<std::map<std::string, std::string>>(config.at("outputs"));
@@ -38,19 +41,24 @@ std::string Protocol::configuration(std::vector<uint8_t>& packet) {
 		// Add outputs
 		for (std::pair<std::string, std::string> output : outputs) {
 			output_map[output.first] = output_paths.size();
-			output_paths.push_back(output.first);
+			output_paths.push_back(output.second);
 			output_values.push_back(0.0);
+			log("Output: ", output.second);
 		}
+		log("Added outputs: ", std::to_string(outputs.size()));
 		// Return an empty string since it was successful
 		return "";
 	}
 	catch (toml::syntax_error& e) {
+		log("Config parse error: ", e.what());
 		return "Failed to parse TOML, double check the syntax";
 	}
 	catch (toml::type_error& e) {
+		log("Config type error: ", e.what());
 		return "Unexpected type, make sure [inputs] and [outputs] are tables";
 	}
 	catch (std::out_of_range& e) {
+		log("Config range error: ", e.what());
 		return "Missing either [inputs] or [outputs], or both";
 	}
 }
@@ -60,6 +68,7 @@ std::vector<uint8_t> Protocol::networktables(std::string& error_message) {
 	// Determine and allocate the required packet size
 	// Serialize error message
 	if (error_message.length() > 0) {
+		log("Configuration error");
 		std::vector<uint8_t> packet(sizeof(bool) + sizeof(uint32_t) + error_message.length());
 		bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
 		encoder.write(true);	// Error message
@@ -69,6 +78,7 @@ std::vector<uint8_t> Protocol::networktables(std::string& error_message) {
 	}
 	// Serialize networktables paths
 	else {
+		log("Networktables path");
 		size_t packet_size = sizeof(bool);
 		// Input vector
 		packet_size += sizeof(uint32_t);
@@ -113,6 +123,7 @@ std::vector<uint8_t> Protocol::output() {
 
 // Reset all inputs to zero
 void Protocol::reset() {
+	log("Reset inputs to zero");
 	for (double& input_value : input_values)
 		input_value = 0.0;
 }
