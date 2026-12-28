@@ -71,7 +71,7 @@ std::vector<uint8_t> Protocol::networktables(std::string& error_message) {
 		log("Configuration error: ", error_message);
 		std::vector<uint8_t> packet(sizeof(bool) + sizeof(uint32_t) + error_message.length());
 		bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
-		encoder.write(true);	// Error message
+		encoder.write(false);	// Config not accepted
 		encoder.write(error_message);
 		// Return final packet
 		return packet;
@@ -91,7 +91,7 @@ std::vector<uint8_t> Protocol::networktables(std::string& error_message) {
 		std::vector<uint8_t> packet(packet_size);
 		// Encode input and output path vectors
 		bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
-		encoder.write(false);	// Not an error message
+		encoder.write(true);	// Config accepted
 		encoder.write(static_cast<uint32_t>(input_paths.size()));
 		for (std::string input_path : input_paths)
 			encoder.write(input_path);

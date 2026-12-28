@@ -1,9 +1,13 @@
 // The server side of things
+#pragma once
 #include "robot.hpp"
 #include <vector>
 #include <enet/enet.h>
 #include <thread>
 #include <atomic>
+
+// Timeout before the server considers the link to be offline
+#define SERVER_TIMEOUT 60000
 
 class Server {
 private:

@@ -68,10 +68,10 @@ std::vector<uint8_t> Protocol::configuration(char* path) {
 std::string Protocol::networktables(std::vector<uint8_t>& packet) {
 	// Deserialization
 	bytepack::binary_stream decoder{bytepack::buffer_view(packet.data(), packet.size())};
-	bool config_error;
-	decoder.read(config_error);
+	bool config_accepted;
+	decoder.read(config_accepted);
 	// Config error
-	if (config_error) {
+	if (!config_accepted) {
 		std::string error_message;
 		decoder.read(error_message);
 		return error_message;

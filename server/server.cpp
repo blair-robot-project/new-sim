@@ -45,9 +45,8 @@ Server::Server() {
 
 		// Receive events
 		ENetEvent event;
-		while (running) while (enet_host_service (server, &event, 1000) > 0) {
-			
-			switch (event.type) {
+		while (running) {
+			if (enet_host_service(server, &event, SERVER_TIMEOUT) > 0) switch (event.type) {
 				// New connection
 				case ENET_EVENT_TYPE_CONNECT:
 					// Construct a new robot
@@ -84,7 +83,7 @@ Server::Server() {
 
 Server::~Server() {
 	// Shutdown server thread
-	log("Waiting for thread to shut down");
+	log("Waiting for thread to shut down, max milliseconds: ", std::to_string(SERVER_TIMEOUT));
 	running = false;
 	thread.join();
 	// Free robots

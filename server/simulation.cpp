@@ -9,7 +9,7 @@ inline void log(std::string message, std::string details = "") {
 }
 
 // Start up the simulation
-Simulation::Simulation() {
+Simulation::Simulation(std::vector<Robot*>& robot_list) : robots{robot_list} {
 	// Setup MuJoCo
 	log("Setting up VFS");
 	mj_defaultVFS(&vfs);

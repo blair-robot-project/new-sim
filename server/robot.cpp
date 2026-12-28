@@ -53,5 +53,18 @@ void Robot::reset() {
 
 // Build MuJoCo physics body
 std::string Robot::build() {
-	return "Not Implemented";
+	log("Building physics model");
+	// Free old specs
+	if (spec != nullptr)
+		mj_deleteSpec(spec);
+	spec = nullptr;
+	// Temporary Spec
+	spec = mj_makeSpec();
+	mjs_setString(spec->modelname, "tempspec");
+	world = mjs_findBody(spec, "world");
+	// Base robot body
+	body = mjs_addBody(world, nullptr);
+	mjs_setName(body->element, "robot");
+	// 
+	return "";
 }

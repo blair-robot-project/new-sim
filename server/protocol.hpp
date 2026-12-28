@@ -1,4 +1,5 @@
 // Describes the server side of the protocol
+#pragma once
 #include <vector>
 #include <map>
 #include <string>

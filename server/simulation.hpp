@@ -1,7 +1,11 @@
 // MuJoCo simulation
+#pragma once
 #include <mujoco/mujoco.h>
 #include <thread>
 #include <atomic>
+
+#include <vector>
+#include "robot.hpp"
 
 class Simulation {
 private:
@@ -16,8 +20,10 @@ public:
 	mjSpec* spec;
 	mjModel* model;
 	mjData* data;
+	// Reference to server robot list
+	std::vector<Robot*>& robots;
 	// Starts simulation thread
-	Simulation();
+	Simulation(std::vector<Robot*>& robot_list);
 	// Stops simulation thread
 	~Simulation();
 	// Simulation control

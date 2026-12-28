@@ -1,4 +1,5 @@
 // Represents a robot in the simulation, and it's connection
+#pragma once
 #include "protocol.hpp"
 #include <vector>
 #include <string>
@@ -13,7 +14,10 @@ public:
 	// ID Prefix
 	std::string prefix;
 	// MuJoCo information
-	mjsBody* body = nullptr;
+	bool built = false;
+	mjSpec* spec = nullptr;
+	mjsBody* world = nullptr;
+	mjsBody* body = nullptr;	
 	std::vector<int> actuator_id;
 	std::vector<int> sensor_id;
 	// Chooses a prefix in the constructor

@@ -11,7 +11,7 @@ int main() {
 		Server server;
 
 		// Start simulation
-		Simulation simulation;
+		Simulation simulation(server.robots);
 
 		// Start command loop
 		while (true) {
