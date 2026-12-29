@@ -74,10 +74,12 @@ std::string Protocol::networktables(std::vector<uint8_t>& packet) {
 	if (!config_accepted) {
 		std::string error_message;
 		decoder.read(error_message);
-		return error_message;
+		if (error_message.length() > 0)
+			return error_message;
+		return "Unknown Error";
 	}
 	// Decode inputs and outputs
-	uint32_t input_count;
+	uint64_t input_count;
 	decoder.read(input_count);
 	std::cout << "Inputs: " << input_count << std::endl;
 	for (int i = 0; i < input_count; i++) {
@@ -85,7 +87,7 @@ std::string Protocol::networktables(std::vector<uint8_t>& packet) {
 		decoder.read(input_path);
 		input_paths.push_back(input_path);
 	}
-	uint32_t output_count;
+	uint64_t output_count;
 	decoder.read(output_count);
 	std::cout << "Outputs: " << output_count << std::endl;
 	for (int i = 0; i < output_count; i++) {

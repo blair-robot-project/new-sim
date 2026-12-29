@@ -81,21 +81,26 @@ std::vector<uint8_t> Protocol::networktables(std::string& error_message) {
 		log("Networktables path");
 		size_t packet_size = sizeof(bool);
 		// Input vector
-		packet_size += sizeof(uint32_t);
+		packet_size += sizeof(uint64_t);
 		for (std::string input_path : input_paths)
 			packet_size += sizeof(uint32_t) + input_path.length();
 		// Output vector
-		packet_size += sizeof(uint32_t);
+		packet_size += sizeof(uint64_t);
 		for (std::string output_path : output_paths)
 			packet_size += sizeof(uint32_t) + output_path.length();
 		std::vector<uint8_t> packet(packet_size);
+		
 		// Encode input and output path vectors
 		bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
 		encoder.write(true);	// Config accepted
-		encoder.write(static_cast<uint32_t>(input_paths.size()));
+		uint64_t input_count = input_paths.size();
+		log("Input Count: ", std::to_string(input_count));
+		encoder.write(input_count);
 		for (std::string input_path : input_paths)
 			encoder.write(input_path);
-		encoder.write(static_cast<uint32_t>(output_paths.size()));
+		uint64_t output_count = output_paths.size();
+		log("Output Count: ", std::to_string(output_count));
+		encoder.write(output_count);
 		for (std::string output_path : output_paths)
 			encoder.write(output_path);
 		// Return final packet

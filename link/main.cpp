@@ -38,6 +38,9 @@ int main(int argc, char* argv[]) {
 			// Wait up to 3 seconds for a response
 			if (connection.receive(packet, 3000)) {
 				std::cout << "Received configuration response" << std::endl;
+				for (uint8_t byte : packet)
+					std::cout << byte << ":";
+				std::cout << std::endl;
 				std::string error_message = protocol.networktables(packet);
 				if (error_message.length() == 0) {
 					std::cout << "Successfully configured:";

@@ -65,6 +65,7 @@ std::string Robot::build() {
 	// Base robot body
 	body = mjs_addBody(world, nullptr);
 	mjs_setName(body->element, "robot");
-	// 
+	// Mark robot as built successfully
+	built = true;
 	return "";
 }

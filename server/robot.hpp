@@ -14,10 +14,14 @@ public:
 	// ID Prefix
 	std::string prefix;
 	// MuJoCo information
-	bool built = false;
+	bool built = false;	// Set when the robot config is accepted
+	bool added = false;	// Set once the robot is added to the sim
 	mjSpec* spec = nullptr;
 	mjsBody* world = nullptr;
-	mjsBody* body = nullptr;	
+	mjsBody* body = nullptr;
+	// MuJoCo inside sim spec
+	mjsElement* sim_element = nullptr;
+	mjsBody* sim_body = nullptr;
 	std::vector<int> actuator_id;
 	std::vector<int> sensor_id;
 	// Chooses a prefix in the constructor

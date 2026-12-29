@@ -40,6 +40,28 @@ Simulation::Simulation(std::vector<Robot*>& robot_list) : robots{robot_list} {
 			}
 			else
 				paused = true;
+			// Attempt to add robots
+			bool recompile_needed = false;
+			for (Robot* robot : robots) {
+				if (robot->built && !robot->added) {
+					// Get frame ready
+					mjsBody* world = mjs_findBody(spec, "world");
+					mjsFrame* frame = mjs_addFrame(world, nullptr);
+					// Attach robot body
+					robot->sim_element = mjs_attach(
+						frame->element,
+						robot->body->element,
+						robot->prefix.c_str(), "");
+					robot->sim_body = mjs_asBody(robot->sim_element);
+					// Mark as added
+					robot->added = true;
+					// Mark for recompilation
+					recompile_needed = true;
+				}
+			}
+			// Recompile
+			if (recompile_needed)
+				recompile();
 			// Yield for a bit
 			std::this_thread::yield();
 		}
@@ -84,7 +106,7 @@ void Simulation::resume() {
 void Simulation::recompile() {
 	// Make sure the simulation is paused
 	bool was_paused = paused;
-	if (!paused)
+	if (!paused && std::this_thread::get_id() != thread.get_id())
 		pause();
 	// Recompile
 	log("Recompiling model");
