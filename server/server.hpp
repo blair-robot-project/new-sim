@@ -7,7 +7,7 @@
 #include <atomic>
 
 // Timeout before the server considers the link to be offline
-#define SERVER_TIMEOUT 60000
+#define SERVER_TIMEOUT 10000
 
 class Server {
 private:

@@ -8,6 +8,8 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Options
+option(LINK "Build the NetworkTables link" ON)
+option(SERVER "Build the simulation server" ON)
 option(AVX "Use AVX to accelerate the simulation" ON)
 
 # Build Dependencies

@@ -3,6 +3,11 @@
 name = "Basic"
 team = 449
 
+[[bumper]]
+mass = 1.0
+pos =  [0.0, 0.0, 0.0]
+size = [1.0, 1.0, 1.0]
+
 # All inputs from networktables to the simulation are defined here
 [inputs]
 "motor1.voltage" = "Hardware/Motor1/Voltage"

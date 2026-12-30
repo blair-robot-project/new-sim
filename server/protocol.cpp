@@ -91,18 +91,27 @@ std::vector<uint8_t> Protocol::networktables(std::string& error_message) {
 		std::vector<uint8_t> packet(packet_size);
 		
 		// Encode input and output path vectors
+		bool pack_error = false;
 		bytepack::binary_stream encoder{bytepack::buffer_view(packet.data(), packet.size())};
-		encoder.write(true);	// Config accepted
+		pack_error |= !encoder.write(true);	// Config accepted
 		uint64_t input_count = input_paths.size();
 		log("Input Count: ", std::to_string(input_count));
-		encoder.write(input_count);
+		pack_error |= !encoder.write(input_count);
 		for (std::string input_path : input_paths)
-			encoder.write(input_path);
+			pack_error |= !encoder.write(input_path);
 		uint64_t output_count = output_paths.size();
 		log("Output Count: ", std::to_string(output_count));
-		encoder.write(output_count);
+		pack_error |= !encoder.write(output_count);
 		for (std::string output_path : output_paths)
-			encoder.write(output_path);
+			pack_error |= !encoder.write(output_path);
+		// Log any pack errors
+		if (pack_error)
+			log("Pack error for nt paths");
+		// Packet inspection
+		log("NT Packet, length: ", std::to_string(packet.size()));
+		for (uint8_t byte : packet)
+			std::cout << byte << ":";
+		std::cout << std::endl;
 		// Return final packet
 		return packet;
 	}
